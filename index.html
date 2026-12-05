@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>データ分析刑事 一匹狼の事件簿 | 情報I 第6章</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <!-- 事件現場テープ -->
+    <div class="crime-tape" aria-hidden="true">
+        <span class="crime-tape-inner">KEEP OUT // DATA INVESTIGATION // INFO-I CHAPTER 6</span>
+    </div>
+
+    <!-- 固定ヘッダー -->
+    <header class="top-header">
+        <div class="top-header-inner">
+            <div class="brand-wrap">
+                <span class="brand-badge">6章・統計捜査</span>
+                <h1 class="brand-title">🕵️ データ分析刑事 一匹狼の事件簿</h1>
+            </div>
+            <div class="header-controls">
+                <button type="button" id="btn-tora" class="ctrl-btn btn-guide">📘 虎の巻</button>
+                <button type="button" id="btn-bgm" class="ctrl-btn" aria-pressed="false">🎵 BGM: OFF</button>
+                <button type="button" id="btn-se" class="ctrl-btn is-on" aria-pressed="true">🔊 SE: ON</button>
+                <button type="button" id="btn-home" class="ctrl-btn">🏠 表紙</button>
+            </div>
+        </div>
+        <nav class="case-stepper" id="case-stepper" aria-label="捜査ファイル進捗">
+            <button type="button" class="step-pill active" data-step="case1">📌 ①散布図＆外れ値</button>
+            <button type="button" class="step-pill" data-step="case2" disabled>📦 ②箱ひげ＆クロス</button>
+            <button type="button" class="step-pill" data-step="case3" disabled>📏 ③擬似相関法廷</button>
+            <button type="button" class="step-pill" data-step="case4" disabled>💣 ④回帰＆残差</button>
+            <button type="button" class="step-pill" data-step="case5" disabled>🎓 ⑤昇進試験8問</button>
+        </nav>
+    </header>
+
+    <main class="app-main">
+        <!-- ========== 表紙（タイトル画面） ========== -->
+        <section id="screen-title" class="screen active">
+            <div class="dossier-card">
+                <div class="hero-banner-wrap">
+                    <img src="./hero_detective.jpg" alt="データ分析刑事 一匹狼の事件簿 捜査ボード">
+                    <span class="hero-overlay-tag">📂 極秘捜査ファイル：共通テスト第6章完全対応</span>
+                </div>
+
+                <div class="title-head">
+                    <h1>データ分析刑事 一匹狼の事件簿</h1>
+                    <p class="title-sub">※完全室内飼い・散布図／箱ひげ図／クロス集計／擬似相関／回帰分析をデータで論破せよ</p>
+                </div>
+
+                <div class="duo-intro">
+                    <div class="char-bubble">
+                        <img class="char-avatar" src="./avatar_wolfcat.jpg" alt="一匹狼刑事">
+                        <div>
+                            <div class="char-name">🕵️ 一匹狼刑事（※完全室内飼い）</div>
+                            <p class="char-line">コタツから一歩も出ずに、データだけで怪盗シャディを論破する<span class="wolf-strike">ニャ！</span><span class="wolf-fix">ガル！</span></p>
+                        </div>
+                    </div>
+                    <div class="char-bubble villain">
+                        <img class="char-avatar" src="./avatar_shady.jpg" alt="シャディ社長">
+                        <div>
+                            <div class="char-name">🎩 シャディ社長（成金白猫ボス）</div>
+                            <p class="char-line">フン、平均値もグラフも俺の都合よく盛っておいたぞ。暴けるものなら暴いてみろ。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="case-map-grid">
+                    <div class="case-map-item"><span>📈</span>事件①<br>散布図＆外れ値</div>
+                    <div class="case-map-item"><span>📦</span>事件②<br>箱ひげ＆クロス</div>
+                    <div class="case-map-item"><span>📏</span>事件③<br>擬似相関・定規</div>
+                    <div class="case-map-item"><span>💣</span>事件④<br>回帰直線＆残差</div>
+                    <div class="case-map-item"><span>🎓</span>事件⑤<br>昇進試験8問</div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="button" id="btn-start-game" class="btn-primary pulse-cta">🔍 捜査を開始する（事件①へ）</button>
+                    <button type="button" id="btn-title-tora" class="btn-secondary">📘 先に虎の巻を見る</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 事件①：散布図 ＆ 相関係数（＋外れ値1個の罠） ========== -->
+        <section id="screen-case1" class="screen">
+            <div class="dossier-card">
+                <div class="case-header-bar">
+                    <span class="case-tag">CASE 01</span>
+                    <h2 class="case-title">散布図ドラッグ捜査 ＆ 外れ値1個の罠</h2>
+                    <span class="case-sub-badge" id="case1-sub-badge">STEP 1/2：証拠調律</span>
+                </div>
+
+                <div class="talk-strip" id="case1-talk">
+                    <img id="case1-avatar" src="./avatar_wolfcat.jpg" alt="キャラクター">
+                    <div>
+                        <div class="talk-meta" id="case1-speaker">🕵️ 一匹狼刑事</div>
+                        <p class="talk-text" id="case1-line">赤いピンをドラッグして、「巡回回数」と「消えたまぐろ缶」に<strong>強い正の相関（r ≧ 0.85）</strong>を復元する<span class="wolf-strike">ニャ！</span><span class="wolf-fix">ガル！</span></p>
+                    </div>
+                </div>
+
+                <div class="lab-grid">
+                    <div class="canvas-frame">
+                        <canvas id="canvas-case1" width="520" height="360"></canvas>
+                        <div class="canvas-caption" id="case1-caption">💡 赤い丸ピン（4個）をドラッグして移動！スマホは指で直接ドラッグOK</div>
+                    </div>
+
+                    <div class="stat-panel">
+                        <div class="stat-big-row">
+                            <span class="stat-label">現在の相関係数 r</span>
+                            <span class="stat-val" id="case1-r-val">+0.00</span>
+                        </div>
+                        <div class="r-meter-track">
+                            <div class="r-meter-pin" id="case1-r-pin" style="left:50%;"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:800; color:var(--muted); margin-bottom:8px;">
+                            <span>-1.0（負）</span><span>0（無相関）</span><span>+1.0（正）</span>
+                        </div>
+                        <span class="r-status-pill" id="case1-r-status">ほぼ無相関</span>
+
+                        <!-- STEP 1-A 操作エリア -->
+                        <div id="case1-stepA-area">
+                            <div class="mission-box">
+                                🎯 <strong>任務A：</strong>赤い4点を右上がりに並べて <code>r &gt;= 0.85</code> にしよう！
+                            </div>
+                            <div class="btn-row" style="justify-content:flex-start;">
+                                <button type="button" id="btn-case1-auto" class="btn-secondary">✨ 少し整列ヒント</button>
+                                <button type="button" id="btn-case1-submitA" class="btn-teal" disabled>📌 証拠写真を提出</button>
+                            </div>
+                        </div>
+
+                        <!-- STEP 1-B 外れ値の罠エリア -->
+                        <div id="case1-stepB-area" style="display:none;">
+                            <div class="mission-box">
+                                🚨 <strong>任務B：</strong>シャディが混ぜた<strong>紫の特例ピン（★外れ値）</strong>をクリック（または下のボタン）で除外し、<code>r</code> の激変を確認せよ！
+                            </div>
+                            <button type="button" id="btn-case1-toggle-outlier" class="btn-crimson" style="width:100%; margin-bottom:10px;">
+                                🔍 外れ値（★特例データ）を除外してみる
+                            </button>
+
+                            <div id="case1-quiz-wrap" style="display:none;">
+                                <div style="font-size:0.84rem; font-weight:900; margin-bottom:6px;">📝 鑑識チェック：外れ値と相関係数 r の性質として正しいものは？</div>
+                                <div class="choice-grid single-col" id="case1-quiz-opts"></div>
+                            </div>
+                        </div>
+
+                        <div class="feedback-box" id="case1-feedback"></div>
+                        <div class="btn-row" id="case1-next-row" style="display:none;">
+                            <button type="button" id="btn-to-case2" class="btn-primary pulse-cta">📦 事件②（箱ひげ図＆クロス集計）へ →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 事件②：箱ひげ図 ＆ クロス集計アリバイ崩し ========== -->
+        <section id="screen-case2" class="screen">
+            <div class="dossier-card">
+                <div class="case-header-bar">
+                    <span class="case-tag">CASE 02</span>
+                    <h2 class="case-title">箱ひげ図 ＆ クロス集計アリバイ崩し</h2>
+                    <span class="case-sub-badge" id="case2-sub-badge">STEP 1/2：箱ひげ図鑑定（2026本試型）</span>
+                </div>
+
+                <div class="talk-strip villain" id="case2-talk">
+                    <img id="case2-avatar" src="./avatar_shady.jpg" alt="キャラクター">
+                    <div>
+                        <div class="talk-meta" id="case2-speaker">🎩 シャディ社長</div>
+                        <p class="talk-text" id="case2-line">A組（ボクバナナ班）もB組（チルペンギン班）も<strong>平均遅延は同じ20.0分</strong>だ！差などない！</p>
+                    </div>
+                </div>
+
+                <!-- STEP 2-A：箱ひげ図鑑定 -->
+                <div id="case2-stepA-area">
+                    <div class="lab-grid">
+                        <div class="canvas-frame">
+                            <canvas id="canvas-case2" width="520" height="350"></canvas>
+                            <div class="btn-row" style="margin-top:8px;">
+                                <button type="button" id="btn-box-labels" class="btn-secondary">🏷️ Q1・中央値・Q3ラベル表示</button>
+                                <button type="button" id="btn-box-outlier" class="btn-secondary">🧪 A組の外れ値○を隠して実験</button>
+                            </div>
+                        </div>
+
+                        <div class="stat-panel">
+                            <div class="mission-box" id="case2-q-prompt">
+                                🎯 <strong>鑑識Q1/2：</strong>「遅延が20分以上の配達が<strong>半数以上</strong>ある」と箱ひげ図から確実に言えるのは？
+                            </div>
+                            <div class="choice-grid single-col" id="case2-box-opts"></div>
+                            <div class="feedback-box" id="case2-box-feedback"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2-B：クロス集計表の罠（層別分析） -->
+                <div id="case2-stepB-area" style="display:none;">
+                    <div class="mission-box">
+                        🗂️ <strong>任務B（層別クロス集計）：</strong>「深夜パトロール強化で店全体のクレーム率が 18% → 21% に悪化した」という単純集計のウソを、<strong>店舗サイズ別</strong>に分解して暴け！
+                    </div>
+
+                    <div class="btn-row" style="margin-bottom:10px;">
+                        <button type="button" id="btn-cross-toggle" class="btn-crimson pulse-cta">🗂️ 店舗サイズ別（大型／小型）でクロス集計する！</button>
+                    </div>
+
+                    <!-- 単純集計表 -->
+                    <div id="table-simple-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>区分（単純集計のみ）</th>
+                                    <th>強化前クレーム率</th>
+                                    <th>強化後クレーム率</th>
+                                    <th>見かけの判定</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="row-highlight">
+                                    <td>全店舗 合計</td>
+                                    <td>18.0%（18 / 100件）</td>
+                                    <td class="rate-bad">21.0%（21 / 100件）</td>
+                                    <td class="rate-bad">悪化に見える…？</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- クロス集計表（展開後） -->
+                    <div id="table-cross-wrap" style="display:none;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>店舗サイズ（層別クロス集計）</th>
+                                    <th>強化前クレーム率</th>
+                                    <th>強化後クレーム率</th>
+                                    <th>真実の判定</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>🏢 大型店（もともと混雑）</td>
+                                    <td>30.0%（12 / 40件）</td>
+                                    <td class="rate-good">25.0%（20 / 80件）</td>
+                                    <td class="rate-good">✅ 5pt 改善！</td>
+                                </tr>
+                                <tr>
+                                    <td>🏪 小型店（比較的静か）</td>
+                                    <td>10.0%（6 / 60件）</td>
+                                    <td class="rate-good">5.0%（1 / 20件）</td>
+                                    <td class="rate-good">✅ 5pt 改善！</td>
+                                </tr>
+                                <tr class="row-highlight">
+                                    <td>⚠️ 全体合計（構成比の罠！）</td>
+                                    <td>18.0%（大型店 40%・計100件）</td>
+                                    <td class="rate-bad">21.0%（大型店 80%・計100件）</td>
+                                    <td class="rate-bad">大型店の比率倍増が原因！</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div style="font-size:0.86rem; font-weight:900; margin-top:12px;">📝 最終論破：クロス集計（層別分析）で暴かれた真実はどれ？</div>
+                        <div class="choice-grid single-col" id="case2-cross-opts"></div>
+                    </div>
+
+                    <div class="feedback-box" id="case2-cross-feedback"></div>
+                    <div class="btn-row" id="case2-next-row" style="display:none;">
+                        <button type="button" id="btn-to-case3" class="btn-primary pulse-cta">📏 事件③（擬似相関・定規法廷）へ →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 事件③：ダブル擬似相関 ＆ 交絡因子 論破法廷 ========== -->
+        <section id="screen-case3" class="screen">
+            <div class="dossier-card">
+                <div class="case-header-bar">
+                    <span class="case-tag">CASE 03</span>
+                    <h2 class="case-title">擬似相関 ＆ 交絡因子・定規論破法廷</h2>
+                    <span class="case-sub-badge" id="case3-sub-badge">ROUND 1 / 2</span>
+                </div>
+
+                <div class="talk-strip villain" id="case3-talk">
+                    <img id="case3-avatar" src="./avatar_shady.jpg" alt="キャラクター">
+                    <div>
+                        <div class="talk-meta" id="case3-speaker">🎩 シャディ社長</div>
+                        <p class="talk-text" id="case3-line">「冷やしバナナジュースの売上」と「チルペンギンのエアコン故障件数」は <code>r = +0.91</code>！つまりボクバナナのせいでエアコンが壊れたんだ！</p>
+                    </div>
+                </div>
+
+                <!-- 3角因果ボード -->
+                <div class="causal-board" id="causal-board">
+                    <div class="causal-top">
+                        <div class="causal-node confounder" id="causal-confounder">❓ 真の黒幕（交絡因子）を選べ！</div>
+                    </div>
+                    <div class="causal-arrows-mid" id="causal-arrows-mid">↙ 隠れた影響 　　　 隠れた影響 ↘</div>
+                    <div class="causal-bottom">
+                        <div class="causal-node" id="causal-varA">🍌 冷やしバナナジュース売上</div>
+                        <div class="fake-arrow-badge" id="causal-fake-badge">r = +0.91（ウソ因果➡）</div>
+                        <div class="causal-node" id="causal-varB">🐧 エアコン故障件数</div>
+                    </div>
+                    <div class="ruler-slash-banner" id="ruler-slash-banner">📏 バシッ！！回帰直線定規アタック炸裂！！擬似相関を完全粉砕！</div>
+                </div>
+
+                <div class="mission-box" id="case3-mission">
+                    📏 <strong>任務：</strong>2つの変数の両方を同時に増やしている<strong>第3の変数（交絡因子）</strong>の証拠カードを選んで論破せよ！
+                </div>
+
+                <div class="choice-grid" id="case3-cards"></div>
+                <div class="feedback-box" id="case3-feedback"></div>
+
+                <div class="btn-row" id="case3-next-row" style="display:none;">
+                    <button type="button" id="btn-case3-advance" class="btn-primary pulse-cta">次の法廷ラウンドへ →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 事件④：回帰直線 y = ax + b 予測 ＆ 残差爆弾解除 ========== -->
+        <section id="screen-case4" class="screen">
+            <div class="dossier-card">
+                <div class="case-header-bar">
+                    <span class="case-tag">CASE 04</span>
+                    <h2 class="case-title">回帰直線 ＆ 残差（上側／下側）爆弾解除</h2>
+                    <span class="case-sub-badge" id="case4-sub-badge">STEP 1/2：最小二乗法ロック</span>
+                </div>
+
+                <div class="talk-strip" id="case4-talk">
+                    <img id="case4-avatar" src="./avatar_wolfcat.jpg" alt="キャラクター">
+                    <div>
+                        <div class="talk-meta" id="case4-speaker">🕵️ 一匹狼刑事</div>
+                        <p class="talk-text" id="case4-line">シャディの紙吹雪ボムを解除する<span class="wolf-strike">ニャ！</span><span class="wolf-fix">ガル！</span>傾き <code>a</code> と切片 <code>b</code> を動かして、赤い残差の縦線を最小にしろ！</p>
+                    </div>
+                </div>
+
+                <div class="bomb-bar" id="case4-bomb-bar">
+                    <span>💣 紙吹雪ボム状態：<span id="case4-bomb-state">未解除（赤い縦線＝残差を小さくせよ！）</span></span>
+                    <span id="case4-sse-badge">ズレ合計: ---</span>
+                </div>
+
+                <div class="lab-grid">
+                    <div class="canvas-frame">
+                        <canvas id="canvas-case4" width="520" height="350"></canvas>
+                        <div class="canvas-caption" id="case4-caption">横軸 x：宣伝チラシ（百枚） ／ 縦軸 y：怪盗団の売上（万円）</div>
+                    </div>
+
+                    <div class="stat-panel">
+                        <div class="eq-display" id="case4-eq-display">y = 0.5x + 25</div>
+
+                        <!-- STEP 4-A：スライダー調律＋予測値計算 -->
+                        <div id="case4-stepA-area">
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>📐 傾き a（1単位あたりの増加量）</span>
+                                    <span id="val-a">0.5</span>
+                                </div>
+                                <input type="range" id="slider-a" min="0" max="3" step="0.1" value="0.5">
+                            </div>
+
+                            <div class="slider-row">
+                                <div class="slider-head">
+                                    <span>📍 切片 b（x = 0 のときの y）</span>
+                                    <span id="val-b">25</span>
+                                </div>
+                                <input type="range" id="slider-b" min="0" max="30" step="1" value="25">
+                            </div>
+
+                            <button type="button" id="btn-case4-lock" class="btn-teal" style="width:100%;">🔧 この回帰直線で解除コードを生成！</button>
+
+                            <div id="case4-predict-wrap" style="display:none; margin-top:12px;">
+                                <div class="mission-box">
+                                    🧮 <strong>予測ロック：</strong>確定した回帰式 <code>y = 1.5x + 10</code> で、チラシが <code>x = 20</code>（百枚）のとき売上予測 <code>y</code> は何万円？
+                                </div>
+                                <div class="choice-grid" id="case4-predict-opts"></div>
+                            </div>
+                        </div>
+
+                        <!-- STEP 4-B：残差トラップ解除（2026本試・追試） -->
+                        <div id="case4-stepB-area" style="display:none;">
+                            <div class="mission-box" id="case4-res-prompt">
+                                🎯 <strong>最終解除（2026共通テスト型）：</strong>散布図上の点 P・Q・R のうち、<strong>「予測値より実測値のほうが大きく上回っている点」</strong>はどれ？
+                            </div>
+                            <div class="choice-grid single-col" id="case4-res-opts"></div>
+                        </div>
+
+                        <div class="feedback-box" id="case4-feedback"></div>
+                        <div class="btn-row" id="case4-next-row" style="display:none;">
+                            <button type="button" id="btn-to-case5" class="btn-primary pulse-cta">🎓 事件⑤（共通テスト昇進試験8問）へ →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 事件⑤：共通テスト実戦・刑事昇進試験（全8問＋誤答のみ再特訓） ========== -->
+        <section id="screen-case5" class="screen">
+            <div class="dossier-card">
+                <div class="case-header-bar">
+                    <span class="case-tag">FINAL EXAM</span>
+                    <h2 class="case-title">共通テスト実戦・データ分析刑事 昇進試験</h2>
+                    <span class="case-sub-badge" id="case5-mode-badge">全8問・通常試験</span>
+                </div>
+
+                <div class="exam-progress-bar">
+                    <span id="exam-progress-text">第 1 問 / 全 8 問</span>
+                    <span id="exam-score-text">正解数：0</span>
+                </div>
+
+                <div id="exam-question-area" class="exam-q-card">
+                    <span class="exam-tag" id="exam-q-tag">散布図・相関係数</span>
+                    <p class="exam-q-text" id="exam-q-text">問題文を読み込み中...</p>
+                    <div class="choice-grid single-col" id="exam-q-opts"></div>
+                    <div class="feedback-box" id="exam-q-feedback"></div>
+                    <div class="btn-row" id="exam-next-row" style="display:none;">
+                        <button type="button" id="btn-exam-next" class="btn-primary">次の問題へ →</button>
+                    </div>
+                </div>
+
+                <div id="exam-summary-area" class="exam-summary-box" style="display:none;">
+                    <div style="font-size:2rem;" id="exam-summary-icon">🏆</div>
+                    <h3 style="margin:6px 0;" id="exam-summary-title">昇進試験 完了！</h3>
+                    <p style="margin:6px 0 14px; font-weight:700;" id="exam-summary-desc"></p>
+                    <div class="btn-row" id="exam-summary-btns"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== クリア画面（給与明細書 ＆ あいことば） ========== -->
+        <section id="screen-clear" class="screen">
+            <div class="dossier-card">
+                <div class="clear-banner-wrap">
+                    <img src="./clear_detective.jpg" alt="事件解決・コタツでお祝い">
+                </div>
+
+                <div class="title-head">
+                    <h1 id="clear-rank-title">🏆 全事件解決！特級データ分析刑事</h1>
+                    <p class="title-sub">シャディ社長の統計トリックを完全論破！今夜はコタツで14時間寝る<span class="wolf-strike">ニャ！</span><span class="wolf-fix">ガル！</span></p>
+                </div>
+
+                <!-- 署長検印つき給与明細書（商標配慮：高級まぐろペースト） -->
+                <div class="salary-sheet">
+                    <div class="salary-stamp">署長<br>検印</div>
+                    <h3 class="salary-title">📄 捜査特別給与明細書（支給品：高級まぐろペースト）</h3>
+                    <table class="salary-table">
+                        <thead>
+                            <tr>
+                                <th>支給項目</th>
+                                <th>支給内容（液状おやつ）</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salary-tbody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Google Classroom 提出用あいことば（現行そのまま維持） -->
+                <div class="passcode-card">
+                    <div class="passcode-head">📋 Google Classroomの解答欄に以下の「あいことば」を貼り付けて提出してください。</div>
+                    <div class="passcode-row">
+                        <span class="passcode-val" id="keyword-val">因果関係は不明だが、ちゅ〜るには即座に反応する猫</span>
+                        <button type="button" id="btn-copy-keyword" class="btn-primary">📋 合言葉をコピー</button>
+                    </div>
+                    <div class="passcode-toast" id="keyword-toast"></div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="button" id="btn-clear-tora" class="btn-secondary">📘 虎の巻で復習する</button>
+                    <button type="button" id="btn-replay-all" class="btn-teal">🔁 事件①からもう一周する</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="./lego-audio.js"></script>
+    <script src="./lego-ui.js"></script>
+    <script src="./main.js"></script>
+</body>
+</html>

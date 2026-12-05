@@ -1,0 +1,1227 @@
+/* ============================================================================
+   データ分析刑事 一匹狼の事件簿 — レトロ探偵捜査ボード＆ハードボイルド・ポップ
+   ============================================================================ */
+
+/* 合字バグ完全撲滅（必須憲法） */
+*, *::before, *::after {
+    box-sizing: border-box;
+    font-variant-ligatures: none !important;
+    font-feature-settings: "liga" 0, "calt" 0 !important;
+}
+
+:root {
+    --cork-bg: #efe3cc;
+    --cork-dot: rgba(146, 108, 66, 0.14);
+    --paper: #fffdf7;
+    --paper-alt: #f9f2e2;
+    --ink: #172136;
+    --ink-soft: #3b4a66;
+    --muted: #64748b;
+    --navy: #172136;
+    --navy-light: #253453;
+    --crimson: #dc2626;
+    --crimson-dark: #991b1b;
+    --amber: #d97706;
+    --gold: #f59e0b;
+    --tape-yellow: #facc15;
+    --teal: #0f766e;
+    --teal-bright: #14b8a6;
+    --purple: #6d28d9;
+    --purple-soft: #ede9fe;
+    --green: #15803d;
+    --green-soft: #dcfce7;
+    --danger-soft: #fee2e2;
+    --border-ink: 2.5px solid #172136;
+    --shadow-hard: 4px 4px 0 #172136;
+    --shadow-soft: 0 8px 24px rgba(23, 33, 54, 0.12);
+    --font-main: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Yu Gothic UI', sans-serif;
+    --font-mono: 'JetBrains Mono', Consolas, Monaco, monospace;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
+    background-color: var(--cork-bg);
+    background-image:
+        radial-gradient(var(--cork-dot) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(180, 130, 75, 0.08) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+    background-position: 0 0, 11px 11px;
+    color: var(--ink);
+    font-family: var(--font-main);
+    line-height: 1.55;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* 事件現場テープ装飾バー */
+.crime-tape {
+    width: 100%;
+    background: repeating-linear-gradient(
+        -45deg,
+        var(--tape-yellow),
+        var(--tape-yellow) 16px,
+        #1e293b 16px,
+        #1e293b 28px
+    );
+    padding: 4px 0;
+    text-align: center;
+    border-bottom: 2px solid var(--ink);
+}
+
+.crime-tape-inner {
+    display: inline-block;
+    background: var(--tape-yellow);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-weight: 900;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    padding: 1px 12px;
+    border: 1.5px solid var(--ink);
+}
+
+/* 脈動ガイド（transform: scale() 厳禁・box-shadow のみ） */
+@keyframes amberPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65), var(--shadow-hard); }
+    70%  { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0), var(--shadow-hard); }
+    100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0), var(--shadow-hard); }
+}
+
+.pulse-cta {
+    animation: amberPulse 1.8s ease-out infinite;
+}
+
+@keyframes shakeLight {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+}
+
+.shake-hit {
+    animation: shakeLight 0.35s ease;
+}
+
+/* ===== ヘッダーバー ===== */
+.top-header {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    background: var(--navy);
+    color: #fff;
+    border-bottom: 3px solid var(--gold);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3);
+}
+
+.top-header-inner {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.brand-badge {
+    background: var(--crimson);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1.5px solid #fecaca;
+    flex-shrink: 0;
+}
+
+.brand-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.ctrl-btn {
+    background: var(--navy-light);
+    color: #f8fafc;
+    border: 1.5px solid rgba(250, 204, 21, 0.55);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-family: var(--font-main);
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ctrl-btn:hover {
+    background: var(--gold);
+    color: var(--ink);
+}
+
+.ctrl-btn.is-on {
+    background: var(--teal);
+    border-color: #5eead4;
+    color: #fff;
+}
+
+.ctrl-btn.btn-guide {
+    background: #fef3c7;
+    color: var(--ink);
+    border-color: var(--gold);
+}
+
+.ctrl-btn.btn-guide:hover {
+    background: var(--tape-yellow);
+}
+
+/* 捜査ステッパー（赤糸で結ばれたピン） */
+.case-stepper {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 6px 14px 9px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.case-stepper::-webkit-scrollbar { display: none; }
+
+.step-pill {
+    flex: 1 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.step-pill.active {
+    background: var(--tape-yellow);
+    color: var(--ink);
+    border-color: #fff;
+}
+
+.step-pill.done {
+    background: rgba(20, 184, 166, 0.25);
+    color: #99f6e4;
+    border-color: var(--teal-bright);
+}
+
+.step-pill:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ===== メインコンテナ ===== */
+.app-main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px 14px 48px;
+}
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+/* 捜査ファイル紙面カード */
+.dossier-card {
+    background: var(--paper);
+    border: var(--border-ink);
+    border-radius: 16px;
+    box-shadow: var(--shadow-hard);
+    padding: 18px;
+    margin-bottom: 16px;
+    position: relative;
+}
+
+.dossier-card::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    left: 20px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f87171, var(--crimson));
+    border: 2px solid var(--ink);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+}
+
+.case-header-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 2px dashed rgba(23, 33, 54, 0.22);
+}
+
+.case-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--navy);
+    color: var(--tape-yellow);
+    font-size: 0.78rem;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+.case-title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--ink);
+}
+
+.case-sub-badge {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1.5px solid var(--amber);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.74rem;
+    font-weight: 800;
+}
+
+/* ===== タイトル画面 ===== */
+.hero-banner-wrap {
+    width: 100%;
+    max-width: 480px;
+    border: var(--border-ink);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-hard);
+    margin: 0 auto 12px;
+    background: var(--navy);
+    aspect-ratio: 16 / 9;
+    position: relative;
+}
+
+.hero-banner-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.hero-overlay-tag {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background: rgba(23, 33, 54, 0.88);
+    color: var(--tape-yellow);
+    border: 2px solid var(--tape-yellow);
+    border-radius: 8px;
+    padding: 3px 9px;
+    font-size: 0.72rem;
+    font-weight: 900;
+}
+
+.title-head {
+    text-align: center;
+    margin-bottom: 14px;
+}
+
+.title-head h1 {
+    margin: 0 0 4px;
+    font-size: 1.75rem;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+}
+
+.title-sub {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+
+.duo-intro {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.char-bubble {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--paper-alt);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+
+.char-bubble.villain {
+    background: var(--purple-soft);
+    border-color: var(--purple);
+}
+
+.char-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    border: 2px solid var(--ink);
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #fff;
+}
+
+.char-name {
+    font-size: 0.76rem;
+    font-weight: 900;
+    color: var(--crimson);
+    margin-bottom: 2px;
+}
+
+.char-bubble.villain .char-name {
+    color: var(--purple);
+}
+
+.char-line {
+    margin: 0;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.4;
+}
+
+/* 一匹狼の言い直し（ニャ→ガル！） */
+.wolf-strike {
+    text-decoration: line-through;
+    text-decoration-color: var(--crimson);
+    text-decoration-thickness: 2px;
+    color: #94a3b8;
+    font-size: 0.82em;
+    margin-right: 2px;
+}
+
+.wolf-fix {
+    color: var(--crimson);
+    font-weight: 900;
+}
+
+.case-map-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 14px 0 18px;
+}
+
+.case-map-item {
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 800;
+}
+
+.case-map-item span {
+    display: block;
+    font-size: 1.25rem;
+    margin-bottom: 2px;
+}
+
+/* ===== 共通ボタン ===== */
+.btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #fff;
+    border: var(--border-ink);
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-family: var(--font-main);
+    font-size: 1rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: var(--shadow-hard);
+    transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.btn-primary:hover { opacity: 0.94; }
+.btn-primary:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-secondary {
+    background: #fff;
+    color: var(--ink);
+    border: var(--border-ink);
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-family: var(--font-main);
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+}
+
+.btn-secondary:hover { background: var(--paper-alt); }
+
+.btn-teal {
+    background: var(--teal);
+    color: #fff;
+    border: var(--border-ink);
+    border-radius: 12px;
+    padding: 11px 22px;
+    font-family: var(--font-main);
+    font-size: 0.96rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: var(--shadow-hard);
+}
+
+.btn-teal:hover { background: #115e59; }
+
+.btn-crimson {
+    background: var(--crimson);
+    color: #fff;
+    border: var(--border-ink);
+    border-radius: 12px;
+    padding: 11px 22px;
+    font-family: var(--font-main);
+    font-size: 0.96rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: var(--shadow-hard);
+}
+
+.btn-crimson:hover { background: var(--crimson-dark); }
+
+/* ===== キャラ対話バー（各事件共通・コンパクト2行以内） ===== */
+.talk-strip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--paper-alt);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+}
+
+.talk-strip.villain {
+    background: var(--purple-soft);
+    border-color: var(--purple);
+}
+
+.talk-strip.success {
+    background: var(--green-soft);
+    border-color: var(--green);
+}
+
+.talk-strip img {
+    width: 54px;
+    height: 54px;
+    border-radius: 10px;
+    border: 2px solid var(--ink);
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.talk-meta {
+    font-size: 0.74rem;
+    font-weight: 900;
+    color: var(--crimson);
+    margin-bottom: 2px;
+}
+
+.talk-strip.villain .talk-meta { color: var(--purple); }
+.talk-strip.success .talk-meta { color: var(--green); }
+
+.talk-text {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.42;
+}
+
+/* ===== キャンバス捜査ラボ領域 ===== */
+.lab-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.canvas-frame {
+    background: #fff;
+    border: var(--border-ink);
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 3px 3px 0 rgba(23, 33, 54, 0.25);
+}
+
+.canvas-frame canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+.canvas-caption {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-align: center;
+}
+
+.stat-panel {
+    background: var(--paper-alt);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+
+.stat-big-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--ink-soft);
+}
+
+.stat-val {
+    font-family: var(--font-mono);
+    font-size: 1.55rem;
+    font-weight: 900;
+    color: var(--ink);
+}
+
+.r-meter-track {
+    position: relative;
+    height: 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #dc2626 0%, #f59e0b 25%, #e2e8f0 50%, #14b8a6 75%, #0f766e 100%);
+    border: 2px solid var(--ink);
+    margin: 8px 0;
+}
+
+.r-meter-pin {
+    position: absolute;
+    top: -5px;
+    width: 10px;
+    height: 20px;
+    border-radius: 4px;
+    background: var(--navy);
+    border: 2px solid #fff;
+    transform: translateX(-50%);
+    transition: left 0.12s ease;
+}
+
+.r-status-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    background: var(--navy);
+    color: #fff;
+    margin-bottom: 8px;
+}
+
+.mission-box {
+    background: #fffbeb;
+    border: 2px dashed var(--amber);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    font-size: 0.86rem;
+    font-weight: 800;
+}
+
+.feedback-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    display: none;
+}
+
+.feedback-box.show { display: block; }
+.feedback-box.ok {
+    background: var(--green-soft);
+    border: 2px solid var(--green);
+    color: #14532d;
+}
+
+.feedback-box.ng {
+    background: var(--danger-soft);
+    border: 2px solid var(--crimson);
+    color: #7f1d1d;
+}
+
+/* ===== 選択肢ボタン群 ===== */
+.choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.choice-grid.single-col {
+    grid-template-columns: 1fr;
+}
+
+.choice-btn {
+    background: #fff;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: left;
+    font-family: var(--font-main);
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.choice-btn:hover:not(:disabled) {
+    background: #fef9c3;
+}
+
+.choice-btn.correct {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: #14532d;
+}
+
+.choice-btn.wrong {
+    background: var(--danger-soft);
+    border-color: var(--crimson);
+    color: #7f1d1d;
+}
+
+.choice-btn:disabled {
+    cursor: default;
+}
+
+/* ===== 事件②：クロス集計テーブル ===== */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    margin: 8px 0;
+    background: #fff;
+}
+
+.data-table th, .data-table td {
+    border: 1.5px solid var(--ink);
+    padding: 7px 8px;
+    text-align: center;
+}
+
+.data-table th {
+    background: var(--navy);
+    color: #fff;
+    font-weight: 800;
+}
+
+.data-table tr.row-highlight td {
+    background: #fef3c7;
+    font-weight: 900;
+}
+
+.data-table .rate-good {
+    color: var(--teal);
+    font-weight: 900;
+}
+
+.data-table .rate-bad {
+    color: var(--crimson);
+    font-weight: 900;
+}
+
+/* ===== 事件③：赤糸の3角因果ボード ===== */
+.causal-board {
+    background: #221c16;
+    background-image: radial-gradient(rgba(255, 215, 160, 0.08) 1px, transparent 1px);
+    background-size: 16px 16px;
+    border: var(--border-ink);
+    border-radius: 14px;
+    padding: 14px;
+    color: #fff;
+    margin-bottom: 12px;
+    position: relative;
+}
+
+.causal-top {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+
+.causal-node {
+    background: var(--paper);
+    color: var(--ink);
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 0.86rem;
+    font-weight: 900;
+    text-align: center;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+.causal-node.confounder {
+    background: #fef08a;
+    border-color: var(--crimson);
+    min-width: 220px;
+}
+
+.causal-node.confounder.revealed {
+    background: #dcfce7;
+    border-color: var(--teal-bright);
+}
+
+.causal-arrows-mid {
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 900;
+    color: #f87171;
+    margin: -4px 0 8px;
+    letter-spacing: 0.08em;
+}
+
+.causal-bottom {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+}
+
+.fake-arrow-badge {
+    background: var(--crimson);
+    color: #fff;
+    border: 2px solid #fecaca;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.74rem;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.fake-arrow-badge.busted {
+    background: #475569;
+    text-decoration: line-through;
+    border-color: #94a3b8;
+}
+
+.ruler-slash-banner {
+    display: none;
+    text-align: center;
+    background: linear-gradient(90deg, var(--gold), var(--crimson));
+    color: #fff;
+    font-weight: 900;
+    font-size: 0.96rem;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 2px solid #fff;
+    margin-top: 10px;
+}
+
+.ruler-slash-banner.show {
+    display: block;
+}
+
+/* ===== 事件④：回帰直線スライダー＆爆弾コントロール ===== */
+.slider-row {
+    margin: 10px 0;
+    background: #fff;
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+    padding: 8px 12px;
+}
+
+.slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    font-weight: 900;
+    margin-bottom: 4px;
+}
+
+.slider-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--crimson);
+    cursor: pointer;
+}
+
+.eq-display {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-weight: 900;
+    background: var(--navy);
+    color: var(--tape-yellow);
+    border-radius: 10px;
+    padding: 8px 12px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.bomb-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #fef2f2;
+    border: 2px solid var(--crimson);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-weight: 900;
+    font-size: 0.86rem;
+    color: var(--crimson-dark);
+}
+
+/* ===== 事件⑤：昇進試験（共通テスト実戦8問） ===== */
+.exam-progress-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--navy);
+    color: #fff;
+    border-radius: 10px;
+    padding: 8px 14px;
+    margin-bottom: 12px;
+    font-size: 0.84rem;
+    font-weight: 800;
+}
+
+.exam-q-card {
+    background: #fff;
+    border: var(--border-ink);
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+
+.exam-tag {
+    display: inline-block;
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1.5px solid #0284c7;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.74rem;
+    font-weight: 900;
+    margin-bottom: 6px;
+}
+
+.exam-q-text {
+    font-size: 0.96rem;
+    font-weight: 800;
+    margin: 0 0 12px;
+    line-height: 1.55;
+}
+
+.exam-summary-box {
+    text-align: center;
+    background: var(--paper-alt);
+    border: var(--border-ink);
+    border-radius: 14px;
+    padding: 18px;
+}
+
+/* ===== クリア画面：給与明細＆あいことば ===== */
+.clear-banner-wrap {
+    width: 100%;
+    max-width: 480px;
+    border: var(--border-ink);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-hard);
+    margin: 0 auto 12px;
+    aspect-ratio: 16 / 9;
+}
+
+.clear-banner-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.salary-sheet {
+    position: relative;
+    background: #fffef9;
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 14px 0;
+    box-shadow: 3px 3px 0 rgba(23, 33, 54, 0.2);
+}
+
+.salary-stamp {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 3px double var(--crimson);
+    color: var(--crimson);
+    font-size: 0.7rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.1;
+    transform: rotate(-12deg);
+    opacity: 0.85;
+}
+
+.salary-title {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    font-weight: 900;
+    color: var(--ink);
+}
+
+.salary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+}
+
+.salary-table th, .salary-table td {
+    border: 1.5px solid #cbd5e1;
+    padding: 7px 10px;
+    text-align: left;
+}
+
+.salary-table th {
+    background: var(--paper-alt);
+    font-weight: 800;
+}
+
+.salary-total-row td {
+    background: #fef3c7;
+    font-weight: 900;
+    border-top: 2.5px solid var(--ink);
+}
+
+/* あいことばBOX（ライトテーマ用に視認性最適化） */
+.passcode-card {
+    background: var(--navy);
+    color: #fff;
+    border: 3px dashed var(--tape-yellow);
+    border-radius: 14px;
+    padding: 16px;
+    margin: 16px 0;
+    text-align: center;
+}
+
+.passcode-head {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--tape-yellow);
+    margin-bottom: 10px;
+}
+
+.passcode-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.passcode-val {
+    background: #0b1222;
+    border: 1.5px solid rgba(250, 204, 21, 0.5);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 1rem;
+    font-weight: 900;
+    color: #fff;
+    user-select: all;
+}
+
+.passcode-toast {
+    margin-top: 8px;
+    min-height: 1.2em;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #5eead4;
+}
+
+/* 虎の巻モーダル上書き（探偵テーマ調和） */
+.lego-modal-window {
+    background: var(--paper) !important;
+    border: 3px solid var(--ink) !important;
+    color: var(--ink) !important;
+}
+
+.lego-modal-header {
+    background: var(--navy) !important;
+    border-bottom: 2px solid var(--gold) !important;
+}
+
+.lego-modal-tabs {
+    background: var(--paper-alt) !important;
+    border-bottom: 2px solid var(--ink) !important;
+}
+
+.lego-tab-btn {
+    background: #fff !important;
+    color: var(--ink) !important;
+    border: 1.5px solid var(--ink) !important;
+}
+
+.lego-tab-btn.active {
+    background: var(--tape-yellow) !important;
+    color: var(--ink) !important;
+    border-color: var(--ink) !important;
+}
+
+.lego-modal-body {
+    color: var(--ink) !important;
+}
+
+.lego-modal-footer {
+    background: var(--paper-alt) !important;
+    border-top: 2px solid var(--ink) !important;
+}
+
+.tora-card {
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+}
+
+.tora-card h4 {
+    margin: 0 0 6px;
+    font-size: 0.96rem;
+    color: var(--crimson);
+}
+
+.tora-card p, .tora-card li {
+    font-size: 0.86rem;
+    margin: 4px 0;
+}
+
+.tora-formula {
+    display: inline-block;
+    font-family: var(--font-mono);
+    background: var(--navy);
+    color: var(--tape-yellow);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 0.86rem;
+}
+
+/* ===== レスポンシブ（スマホ 390px 完全対応・横溢れ0px） ===== */
+@media (max-width: 760px) {
+    .lab-grid {
+        grid-template-columns: 1fr;
+    }
+    .duo-intro {
+        grid-template-columns: 1fr;
+    }
+    .case-map-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .choice-grid {
+        grid-template-columns: 1fr;
+    }
+    .causal-bottom {
+        grid-template-columns: 1fr;
+    }
+    .fake-arrow-badge {
+        justify-self: center;
+    }
+}
+
+@media (max-width: 440px) {
+    .app-main {
+        padding: 12px 10px 40px;
+    }
+    .dossier-card {
+        padding: 14px 12px;
+    }
+    .title-head h1 {
+        font-size: 1.38rem;
+    }
+    .brand-title {
+        font-size: 0.88rem;
+    }
+    .ctrl-btn {
+        padding: 4px 8px;
+        font-size: 0.72rem;
+    }
+    .case-map-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .passcode-val {
+        font-size: 0.88rem;
+        word-break: break-word;
+    }
+}
