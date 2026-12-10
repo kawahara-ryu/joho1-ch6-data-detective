@@ -195,20 +195,20 @@
                 ]
             },
             {
-                shortName: '類題3（2027予想）：残差プロット(±3σ外れ値) ＆ 因果関係3条件・MECE設計',
-                badge: '残差プロット±3σ SVG・因果3条件表・2026進研連続直撃（全6空欄）',
+                shortName: '類題3（2027予想）：残差プロット(±3σ) ＆ 因果関係3条件・時系列の移動平均',
+                badge: '残差プロット±3σ SVG・因果3条件＆移動平均表（全6空欄）',
                 rescueSteps: [
                     { head: 'STEP 1：残差 ＝ 実測値 − 推定値', body: '<code>ŷ = 4x + 20</code> で <code>x=10</code> なら推定60、実測75なら残差は <b>+15</b>！予測が良いほど 0 の水平線付近に集まる！' },
                     { head: 'STEP 2：±3σ ラインの外側を正確に数える', body: '図1の赤破線 <code>±12(±3σ)</code> の外側にあるのは <b>+15 と -14 の2個</b>！（+11は内側なので数えない！）' },
-                    { head: 'STEP 3：因果関係3条件 ＆ MECE原則', body: '①相関 ②時間的順序（<b>逆因果</b>の否定） ③<b>第三の要因</b>の否定！アンケート選択肢は漏れ・重複ゼロ（<b>MECE</b>）！' }
+                    { head: 'STEP 3：因果3条件 ＆ 移動平均（2026追試型）', body: '因果＝相関＋<b>逆因果</b>の否定＋<b>第三の要因</b>の否定！3日移動平均 <code>[12, 24, 18]</code> は 54÷3 ＝ <b>18</b>（短期ノイズ除去）！' }
                 ],
                 passageHtml: `
                     <p class="ls-passage-text">
-                        2026年度進研模試で連続出題された<strong>残差プロット</strong>と<strong>因果関係3条件・調査設計</strong>を検証しよう。単回帰直線 <code>ŷ = 4x + 20</code> において、<code>x = 10</code> の観測データの実際値（実測値）が <code>75</code> であったとき、残差（<code>実測値 − 推定値</code>）は <span class="ls-blank-chip" id="ls-chip-0">ア</span> である。回帰直線の当てはまり（予測精度）が高いほど、残差プロットの点群は <span class="ls-blank-chip" id="ls-chip-1">イ</span> 傾向を示す。
+                        2026年追試験・最新進研模試で注目される<strong>残差プロット</strong>・<strong>因果関係3条件</strong>・<strong>時系列の移動平均</strong>を検証しよう。単回帰直線 <code>ŷ = 4x + 20</code> において、<code>x = 10</code> の観測データの実際値（実測値）が <code>75</code> であったとき、残差（<code>実測値 − 推定値</code>）は <span class="ls-blank-chip" id="ls-chip-0">ア</span> である。回帰直線の当てはまり（予測精度）が高いほど、残差プロットの点群は <span class="ls-blank-chip" id="ls-chip-1">イ</span> 傾向を示す。
                     </p>
 
                     <div class="ls-figure-box">
-                        <div class="ls-figure-title">📉 図1：残差プロット（標準偏差 σ=4 → ±3σ = ±12）＆ 表1：因果関係3条件・調査チェック</div>
+                        <div class="ls-figure-title">📉 図1：残差プロット（標準偏差 σ=4 → ±3σ = ±12）＆ 表1：因果3条件・移動平均チェック</div>
                         <div class="ls-fig-grid2">
                             <div class="ls-fig-sub">
                                 <div class="ls-fig-cap">図1：±3σ（赤破線 ±12）を超える外れ値は［ウ］個</div>
@@ -240,13 +240,13 @@
                                 </svg>
                             </div>
                             <div class="ls-fig-sub">
-                                <div class="ls-fig-cap">表1：因果3条件 ＆ 調査設計チェック</div>
+                                <div class="ls-fig-cap">表1：因果3条件 ＆ 移動平均チェック</div>
                                 <table class="ls-table">
-                                    <thead><tr><th>検証項目</th><th>よくある落とし穴</th></tr></thead>
+                                    <thead><tr><th>検証項目</th><th>注目ポイント・計算例</th></tr></thead>
                                     <tbody>
                                         <tr><td>因果条件②</td><td class="hl-blank">時間順が逆（［エ］）</td></tr>
                                         <tr><td>因果条件③</td><td class="hl-blank">［オ］の背後関与</td></tr>
-                                        <tr><td>選択肢設計</td><td class="hl-blank">上限漏れ＝［カ］違反</td></tr>
+                                        <tr><td>3日移動平均</td><td class="hl-blank">連続3日 [12, 24, 18] → ［カ］</td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -254,7 +254,7 @@
                     </div>
 
                     <p class="ls-passage-text">
-                        <strong>図1</strong>（残差の標準偏差 <code>σ = 4</code>、<code>±3σ = ±12</code>）において、<code>±3σ</code> の赤破線の外側にプロットされている外れ値候補のデータは <span class="ls-blank-chip" id="ls-chip-2">ウ</span> 個である。また、2変数間に因果関係があると結論づけるには、相関の存在に加えて「かぜ薬を飲むから発熱する」ではなく「発熱するからかぜ薬を飲む」といった <span class="ls-blank-chip" id="ls-chip-3">エ</span> でないこと、および共通の <span class="ls-blank-chip" id="ls-chip-4">オ</span> がないことの計3条件を検証する必要がある。なお、アンケートの選択肢に「3時間以上」が抜け落ちているような不備は、漏れ・重複をなくす設計原則 <span class="ls-blank-chip" id="ls-chip-5">カ</span> に反している。
+                        <strong>図1</strong>（残差の標準偏差 <code>σ = 4</code>、<code>±3σ = ±12</code>）において、<code>±3σ</code> の赤破線の外側にプロットされている外れ値候補のデータは <span class="ls-blank-chip" id="ls-chip-2">ウ</span> 個である。また、2変数間に因果関係があると結論づけるには、相関の存在に加えて「かぜ薬を飲むから発熱する」ではなく「発熱するからかぜ薬を飲む」といった <span class="ls-blank-chip" id="ls-chip-3">エ</span> でないこと、および共通の <span class="ls-blank-chip" id="ls-chip-4">オ</span> がないことの計3条件を検証する必要がある。さらに、日別データ <code>[12, 24, 18]</code> に対し中心日の前後±1日（3日分）の移動平均を求めると、値と役割の組合せは <span class="ls-blank-chip" id="ls-chip-5">カ</span> である。
                     </p>
                 `,
                 blanks: [
@@ -263,7 +263,7 @@
                     { label: 'ウ', title: '空欄［ウ］：図1で ±3σ（±12）の赤破線より外側にある外れ値データ点の個数', opts: ['2', '3', '1', '4'], ans: 0, hint: '+11 は +12 より内側だよ！赤破線の完全に外側にある赤丸を数えよう！', exp: '+12より上の <strong>+15</strong> と、-12より下の <strong>-14</strong> の計 <strong>2個</strong> です。' },
                     { label: 'エ', title: '空欄［エ］：原因と結果の向きを取り違えている状態（例：薬を飲むから発熱すると誤認）', opts: ['逆因果（時間的順序の誤り）', '外挿（観測範囲外の推定）', '多重共線（説明変数の重複）', '桁落ち（有効数字の減少）'], ans: 0, hint: '原因と結果が「逆」になっている因果の取り違え！', exp: '本来は「発熱→服薬」なのに向きを取り違える誤りを<strong>逆因果（時間的順序の誤り）</strong>といいます。' },
                     { label: 'オ', title: '空欄［オ］：因果関係の3条件において相関・時間的順序とあわせて否定すべき要因', opts: ['第三の要因（交絡因子）の存在', '相関係数が負の値である事実', '標本サイズが100を超える条件', '平均値と中央値の一致する点'], ans: 0, hint: '両方の変数を裏から同時に動かす共通の黒幕！', exp: '因果関係3条件は①相関 ②時間的順序 ③<strong>第三の要因（交絡因子）</strong>がないことです。' },
-                    { label: 'カ', title: '空欄［カ］：アンケート選択肢に「漏れなく・ダブりなく」を求める設計原則', opts: ['MECE（漏れなくダブりなく）', 'FIFO（先入れ先出し構造）', 'ACID（処理の原子性保証）', 'RAID（記憶装置の冗長化）'], ans: 0, hint: 'Mutually Exclusive, Collectively Exhaustive の頭文字4文字！', exp: '調査選択肢や分類は漏れも重複もない <strong>MECE（ミーシー）</strong> を満たすよう設計します。' }
+                    { label: 'カ', title: '空欄［カ］：連続3日データ [12, 24, 18] の前後±1日（3日移動平均）の値と役割', opts: ['18（短期ノイズをならして全体傾向を見る平滑化手法）', '24（最大値だけを抜き出して短期ノイズを強調する手法）', '54（3日間の値をすべて足し上げて累積和を広げる手法）', '12（最小値だけで代表させてデータの外れ値を消す手法）'], ans: 0, hint: '(12 ＋ 24 ＋ 18) ÷ 3 ＝ 54 ÷ 3 ＝ ？ 短期的なブレをならす平滑化手法だよ！', exp: '(12＋24＋18)÷3 ＝ <strong>18</strong>！移動平均は短期のブレをならして全体傾向を見る平滑化手法です（幅を広げると滑らかになる一方、両端で計算できない日数が増えます）。' }
                 ]
             }
         ],
