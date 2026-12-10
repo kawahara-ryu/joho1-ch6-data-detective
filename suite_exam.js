@@ -193,6 +193,78 @@
                     { label: 'オ', title: '空欄［オ］：図2で気温 x=25℃（予測値60個）、実測売上66個のときの残差（個）', opts: ['+6', '-6', '+16', '+60'], ans: 0, hint: '残差 ＝ 実測値 y − 予測値 ŷ ＝ 66 − 60 だよ！', exp: '予測値 ŷ = 2×25 + 10 = 60。実測値 66 との差は 66 − 60 ＝ <strong>+6個</strong> です。' },
                     { label: 'カ', title: '空欄［カ］：観測データの範囲外（50℃など）へ回帰直線を延長して予測すること（図2）', opts: ['外挿', '内挿', '層別', '標本化'], ans: 0, hint: 'データ範囲の内側が「内挿」、外側へはみ出す予測が「外挿」！', exp: '観測範囲の外側を予測する<strong>外挿</strong>（がいそう）は、前提関係が崩れて大外れする危険があります。' }
                 ]
+            },
+            {
+                shortName: '類題3（2027予想）：残差プロット(±3σ外れ値) ＆ 因果関係3条件・MECE設計',
+                badge: '残差プロット±3σ SVG・因果3条件表・2026進研連続直撃（全6空欄）',
+                rescueSteps: [
+                    { head: 'STEP 1：残差 ＝ 実測値 − 推定値', body: '<code>ŷ = 4x + 20</code> で <code>x=10</code> なら推定60、実測75なら残差は <b>+15</b>！予測が良いほど 0 の水平線付近に集まる！' },
+                    { head: 'STEP 2：±3σ ラインの外側を正確に数える', body: '図1の赤破線 <code>±12(±3σ)</code> の外側にあるのは <b>+15 と -14 の2個</b>！（+11は内側なので数えない！）' },
+                    { head: 'STEP 3：因果関係3条件 ＆ MECE原則', body: '①相関 ②時間的順序（<b>逆因果</b>の否定） ③<b>第三の要因</b>の否定！アンケート選択肢は漏れ・重複ゼロ（<b>MECE</b>）！' }
+                ],
+                passageHtml: `
+                    <p class="ls-passage-text">
+                        2026年度進研模試で連続出題された<strong>残差プロット</strong>と<strong>因果関係3条件・調査設計</strong>を検証しよう。単回帰直線 <code>ŷ = 4x + 20</code> において、<code>x = 10</code> の観測データの実際値（実測値）が <code>75</code> であったとき、残差（<code>実測値 − 推定値</code>）は <span class="ls-blank-chip" id="ls-chip-0">ア</span> である。回帰直線の当てはまり（予測精度）が高いほど、残差プロットの点群は <span class="ls-blank-chip" id="ls-chip-1">イ</span> 傾向を示す。
+                    </p>
+
+                    <div class="ls-figure-box">
+                        <div class="ls-figure-title">📉 図1：残差プロット（標準偏差 σ=4 → ±3σ = ±12）＆ 表1：因果関係3条件・調査チェック</div>
+                        <div class="ls-fig-grid2">
+                            <div class="ls-fig-sub">
+                                <div class="ls-fig-cap">図1：±3σ（赤破線 ±12）を超える外れ値は［ウ］個</div>
+                                <svg class="ls-svg-light" viewBox="0 0 264 134" aria-label="残差プロットと3シグマ外れ値図">
+                                    <line x1="30" y1="12" x2="30" y2="116" stroke="#334155" stroke-width="1.3"/>
+                                    <line x1="30" y1="64" x2="252" y2="64" stroke="#2563eb" stroke-width="1.6"/>
+                                    <!-- ±3σ (±12 -> 1pt=3px -> y=28, y=100) -->
+                                    <line x1="30" y1="28" x2="252" y2="28" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+                                    <line x1="30" y1="100" x2="252" y2="100" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+                                    <text x="26" y="31" text-anchor="end" font-size="7.5" font-weight="800" fill="#dc2626">+12</text>
+                                    <text x="26" y="67" text-anchor="end" font-size="7.5" font-weight="800" fill="#2563eb">0</text>
+                                    <text x="26" y="103" text-anchor="end" font-size="7.5" font-weight="800" fill="#dc2626">-12</text>
+                                    <text x="250" y="23" text-anchor="end" font-size="7.5" font-weight="800" fill="#dc2626">+3σ (+12)</text>
+                                    <text x="250" y="112" text-anchor="end" font-size="7.5" font-weight="800" fill="#dc2626">-3σ (-12)</text>
+                                    <!-- 正常8点（内側） -->
+                                    <circle cx="52" cy="58" r="3.2" fill="#0f172a"/>
+                                    <circle cx="76" cy="72" r="3.2" fill="#0f172a"/>
+                                    <circle cx="102" cy="54" r="3.2" fill="#0f172a"/>
+                                    <circle cx="122" cy="31" r="3.2" fill="#0f172a"/><text x="122" y="42" text-anchor="middle" font-size="7" fill="#475569">+11</text>
+                                    <circle cx="148" cy="78" r="3.2" fill="#0f172a"/>
+                                    <circle cx="170" cy="60" r="3.2" fill="#0f172a"/>
+                                    <circle cx="212" cy="70" r="3.2" fill="#0f172a"/>
+                                    <circle cx="236" cy="56" r="3.2" fill="#0f172a"/>
+                                    <!-- 外れ値2点（±12の外側） -->
+                                    <circle cx="188" cy="19" r="4.5" fill="#dc2626" stroke="#fef08a" stroke-width="1.4"/>
+                                    <text x="188" y="13" text-anchor="middle" font-size="7.5" font-weight="900" fill="#dc2626">+15</text>
+                                    <circle cx="90" cy="106" r="4.5" fill="#dc2626" stroke="#fef08a" stroke-width="1.4"/>
+                                    <text x="90" y="121" text-anchor="middle" font-size="7.5" font-weight="900" fill="#dc2626">-14</text>
+                                </svg>
+                            </div>
+                            <div class="ls-fig-sub">
+                                <div class="ls-fig-cap">表1：因果3条件 ＆ 調査設計チェック</div>
+                                <table class="ls-table">
+                                    <thead><tr><th>検証項目</th><th>よくある落とし穴</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>因果条件②</td><td class="hl-blank">時間順が逆（［エ］）</td></tr>
+                                        <tr><td>因果条件③</td><td class="hl-blank">［オ］の背後関与</td></tr>
+                                        <tr><td>選択肢設計</td><td class="hl-blank">上限漏れ＝［カ］違反</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="ls-passage-text">
+                        <strong>図1</strong>（残差の標準偏差 <code>σ = 4</code>、<code>±3σ = ±12</code>）において、<code>±3σ</code> の赤破線の外側にプロットされている外れ値候補のデータは <span class="ls-blank-chip" id="ls-chip-2">ウ</span> 個である。また、2変数間に因果関係があると結論づけるには、相関の存在に加えて「かぜ薬を飲むから発熱する」ではなく「発熱するからかぜ薬を飲む」といった <span class="ls-blank-chip" id="ls-chip-3">エ</span> でないこと、および共通の <span class="ls-blank-chip" id="ls-chip-4">オ</span> がないことの計3条件を検証する必要がある。なお、アンケートの選択肢に「3時間以上」が抜け落ちているような不備は、漏れ・重複をなくす設計原則 <span class="ls-blank-chip" id="ls-chip-5">カ</span> に反している。
+                    </p>
+                `,
+                blanks: [
+                    { label: 'ア', title: '空欄［ア］：回帰直線 ŷ = 4x + 20 で x = 10・実測値 75 のときの残差（実測 − 推定）', opts: ['+15', '-15', '+35', '+60'], ans: 0, hint: 'まず推定値 ŷ = 4×10 + 20 = 60 を求め、実測値 75 から引くよ！', exp: '推定値 60、残差 ＝ 75 − 60 ＝ <strong>+15</strong> です（引き算の向きに注意！）。' },
+                    { label: 'イ', title: '空欄［イ］：回帰直線の予測精度が高いときに残差プロットが示す点群の形状', opts: ['0 の水平線付近に狭くランダムに集まる', '右上がりの急な直線上にすべて一直線に並ぶ', 'すべて正の領域だけに偏って大きく広がる', 'データの個数が半分に減少して曲線を描く'], ans: 0, hint: '予測と実測の誤差が0に近いほど、0のライン付近にギュッと集まるよ！', exp: '誤差が小さいほど残差は <strong>0 の水平線付近に狭くランダムに集まる</strong> 形状になります。' },
+                    { label: 'ウ', title: '空欄［ウ］：図1で ±3σ（±12）の赤破線より外側にある外れ値データ点の個数', opts: ['2', '3', '1', '4'], ans: 0, hint: '+11 は +12 より内側だよ！赤破線の完全に外側にある赤丸を数えよう！', exp: '+12より上の <strong>+15</strong> と、-12より下の <strong>-14</strong> の計 <strong>2個</strong> です。' },
+                    { label: 'エ', title: '空欄［エ］：原因と結果の向きを取り違えている状態（例：薬を飲むから発熱すると誤認）', opts: ['逆因果（時間的順序の誤り）', '外挿（観測範囲外の推定）', '多重共線（説明変数の重複）', '桁落ち（有効数字の減少）'], ans: 0, hint: '原因と結果が「逆」になっている因果の取り違え！', exp: '本来は「発熱→服薬」なのに向きを取り違える誤りを<strong>逆因果（時間的順序の誤り）</strong>といいます。' },
+                    { label: 'オ', title: '空欄［オ］：因果関係の3条件において相関・時間的順序とあわせて否定すべき要因', opts: ['第三の要因（交絡因子）の存在', '相関係数が負の値である事実', '標本サイズが100を超える条件', '平均値と中央値の一致する点'], ans: 0, hint: '両方の変数を裏から同時に動かす共通の黒幕！', exp: '因果関係3条件は①相関 ②時間的順序 ③<strong>第三の要因（交絡因子）</strong>がないことです。' },
+                    { label: 'カ', title: '空欄［カ］：アンケート選択肢に「漏れなく・ダブりなく」を求める設計原則', opts: ['MECE（漏れなくダブりなく）', 'FIFO（先入れ先出し構造）', 'ACID（処理の原子性保証）', 'RAID（記憶装置の冗長化）'], ans: 0, hint: 'Mutually Exclusive, Collectively Exhaustive の頭文字4文字！', exp: '調査選択肢や分類は漏れも重複もない <strong>MECE（ミーシー）</strong> を満たすよう設計します。' }
+                ]
             }
         ],
         redPenCases: [
